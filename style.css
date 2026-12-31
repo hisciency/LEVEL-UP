@@ -353,3 +353,81 @@ header .link:first-of-type,header h1+.link{margin-left:auto}
  --safe-bottom:env(safe-area-inset-bottom,0px)
 }
 canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.book{padding:0 30px 12px;gap:10px}
+.book header{height:62px;padding:0}
+.btabs,.bans{display:flex;gap:10px;justify-content:center}
+.btabs button,.bend button,.bans button,.blink{background:#e4f1e9;color:#265c47;padding:12px 25px}
+.book .on,.bpad button:last-child{background:#327955;color:white}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;flex:1}
+.bgrid button,.bpad button{background:white;box-shadow:0 3px 8px #56341010;border:1px solid #ede9de;font-size:22px}
+.bgrid button{text-align:left;padding:8px 19px;line-height:1.45}
+.bgrid small:first-child{color:#387953}
+.bgrid.nine button{font-size:19px}
+.bgrid [data-book=d8],.bgrid [data-book=u7]{background:#daf3e4;border-color:#91ccad}
+.bnote{text-align:center;color:#527062;font-size:15px}
+.bwork{display:grid;grid-template-columns:1fr 245px;gap:16px;flex:1;max-height:475px}
+.bwork article,.bend{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;padding:8px}
+.btext{font-size:23px;line-height:1.45;word-break:keep-all}
+.bpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bpad button:nth-child(10),.bpad button:nth-child(12){font-size:17px;background:#ffedcc}
+.bpad button:last-child{grid-column:span 3}
+.bpad button:disabled{opacity:.45}
+.bans button{padding:9px 12px;font-size:16px}
+.bans b{display:inline-block;min-width:58px;min-height:28px;vertical-align:middle;font-size:23px}
+.bans .active{outline:3px solid #428363}
+.bmsg{color:#246245;font-size:16px;line-height:1.5;max-width:460px;word-break:keep-all}
+.bend{flex:1}.bend img{width:122px;height:115px;object-fit:contain}
+.book .bcalc{font-size:42px;letter-spacing:2px}.book button{touch-action:manipulation}
+.hseal{float:left;width:75px;line-height:75px;border-radius:24px;background:#fff;color:#36658b;margin-right:18px;font-size:46px;text-align:center}
+.subjects button[data-go=hanja] footer{justify-content:space-between;color:#345e86}
+.hanja{padding:0 26px 10px;gap:8px}
+.hanja header{height:54px;padding:0}
+.htabs,.hfoot,.hdone section{display:flex;align-items:center;gap:10px}
+.htabs button,.hfoot button,.hdone button{background:#e2eee8;color:#255943;padding:10px 23px}
+.htabs small{margin-left:auto;font-size:15px}
+.htabs button:last-child{background:white;font-size:15px}
+.hgrid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr);gap:6px;flex:1}
+.hgrid button,.hquiz button{border-radius:14px;background:white;box-shadow:0 2px 4px #58362212;font-size:28px}
+.hanja button{touch-action:manipulation}
+.hanja .hon,.hgrid [aria-pressed=true]{background:#307858;color:white}
+.hfoot{height:52px;justify-content:space-between;font-size:20px}
+.hfoot strong{color:#245d47;font-size:23px}
+.hfoot button:disabled{background:#e7e7e3;color:#646b66}
+.hquiz{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;padding:18px}
+.hquiz article{display:grid;place-items:center;font-size:146px}
+.hquiz>div{display:grid;gap:14px;grid-template-rows:repeat(3,1fr)}
+.hdone{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;flex:1}
+.hdone img{width:135px;height:124px;object-fit:contain}
+.hdone>div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.hdone span{background:#fff3da;padding:10px;border-radius:12px}
+html{-webkit-text-size-adjust:100%}
+@media(max-width:600px) and (orientation:portrait){
+ main.home,main.hanja{position:relative;inset:auto;transform:none;width:100%;height:auto!important;min-height:100vh;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));gap:12px}
+ main.home .hero{min-height:150px;flex:1}
+ .home .logo{width:54%;height:auto;margin:12px 0}
+ .home .hero h1{font-size:15px;width:55%;line-height:1.5;margin:0}
+ .home .hero:before,.home .bubble{display:none}
+ .home .hero .read{width:30%;height:90px;right:2px;bottom:0}
+ .home .hero aside{right:0;top:0}
+ .home .subjects{height:auto;flex-direction:column;gap:10px}
+ .home .subjects button{width:100%;height:auto;padding:14px 22px;font-size:15px}
+ .home .subjects strong{font-size:25px}
+ .home .subjects footer{margin-top:4px;height:34px;font-size:17px}
+ .home .subjects span{width:32px;height:32px;line-height:30px}
+ .home nav{display:grid;grid-template-columns:1fr 1fr;height:auto;margin-top:0;gap:10px}
+ .home nav button{font-size:16px;padding:10px 0}
+ .home .resume-link{position:static;margin:6px 0}
+ .hanja header{gap:10px}.hanja h1{font-size:21px}
+ .hanja .htabs{gap:5px;flex-wrap:wrap}.hanja .htabs button{padding:10px 12px;font-size:15px}
+ .hanja .htabs small{order:5;width:100%;text-align:center;padding:3px}
+ .hanja .hgrid{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(10,minmax(44px,1fr));gap:5px}
+ .hanja .hgrid button{font-size:24px}
+ .hanja .hfoot{position:sticky;bottom:env(safe-area-inset-bottom);background:#fcf8f1;min-height:60px}
+ .hanja .hfoot strong{font-size:16px;letter-spacing:-1px}
+ .hanja .hfoot button,.hanja .hdone button{font-size:16px;padding:13px;white-space:nowrap}
+ .hanja .hquiz{grid-template-columns:1fr;grid-template-rows:1fr 1fr;padding:0;gap:14px}
+ .hanja .hquiz article{font-size:114px;min-height:155px}
+ .hanja .hquiz button{min-height:56px;font-size:23px}
+ .hanja .hdone h2{font-size:19px}.hanja .hdone section{flex-wrap:wrap;justify-content:center}
+ main.units:after{content:'수학은 휴대폰을 가로로 돌리면 더 크게 보여요.';position:absolute;top:104%;width:100%;text-align:center;font-size:26px;color:#336849}
+}

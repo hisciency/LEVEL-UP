@@ -1,11 +1,11 @@
 const prefix='levelup-shell-'+self.registration.scope+'-'
-const version='0.7.0'
+const version='0.9.1'
 const cacheName=prefix+version
 const files=[
  'index.html','style.css','manifest.webmanifest','install.js',
  'assets.js','generator.js','grading.js','records.js','math.js','ink.js','lessons.js',
  'multiplication.js','multiply-ui.js','adaptive.js','combined.js','daily-ui.js',
- 'backup.js','journal.js','journal-ui.js','policy.js','parents.js','app.js',
+ 'backup.js','journal.js','journal-ui.js','policy.js','parents.js','textbook.js','hanja.js','app.js',
  'assets/logo.svg','assets/wave.svg','assets/icon-180.png','assets/icon-192.png','assets/icon-512.png',
  'hamsters/hamster-reading.png','hamsters/hamster-pencil.png','hamsters/hamster-happy.png',
  'hamsters/hamster-thinking.png','hamsters/hamster-teacher.png','hamsters/hamster-cheering.png'

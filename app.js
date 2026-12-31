@@ -22,13 +22,13 @@ function home(){
  ${pendingSessions().length?'<button class="resume-link" data-go="pending">이어하기 ›</button>':''}
  </section>
  <div class="subjects">
- <button data-go="units">${art('math')}<strong>수학</strong>곱셈과 나눗셈 집중 연습<footer>학습 시작 <span>${art("next")}</span></footer></button>
- <button disabled>${art('english')}<strong>영어</strong>새로운 단원 준비 중<footer>${art('lock')} Coming soon</footer></button>
+ <button data-go="units">${art('math')}<strong>수학</strong>교과서 학습과 연산 연습<footer>학습 시작 <span>${art("next")}</span></footer></button>
+ <button data-go="hanja"><b class="hseal">漢</b><strong>한자</strong>공부한 글자 확인하기<footer>가볍게 시작 <span>${art("next")}</span></footer></button>
  </div>
  <nav>${['오늘의 학습','오답노트','학습 기록','나의 성장'].map((v,i)=>`<button data-go="${['today','notes','calendar','growth'][i]}">${art(['today','mistakes','record','growth'][i])}${v}<small>${['학습 시작','복습하기','달력 보기','성장 보기'][i]}</small></button>`).join('')}</nav>`
 }
 function units(){
- return `<header>${back('home')}<h1>수학 · 연산 학습</h1>${art('read')}</header>
+ return `<header>${back('home')}<h1>수학 · 학습하기</h1>${art('read')}</header>
  <section class="catalog"><nav>${['학습하기','나의 진도','오답노트','종합 평가'].map((s,i)=>i===2?`<button class="side-notes" data-go="notes">${art('mistakes')}오답노트</button>`:`<div>${art(['home','record','mistakes','cup'][i])}<div>${s}${i?'<small>준비 중</small>':''}</div></div>`).join('')}</nav>
  <article>${math.units.map(([name,desc,to],i)=>`<button ${to?'data-go="'+to+'"':'disabled'}><b>0${i+1}</b>${name}<span>${desc}</span><small>${to?'시작'+art('next'):'준비 중'}</small></button>`).join('')}</article></section>`
 }
@@ -236,7 +236,7 @@ function render(page){
  }
  resizeInk=null
  app.className=page
- app.innerHTML=multiplyBank.menus[page]?multiplicationMenu(page):({home,parentPage,pinEntry,notes,pending,notebookEntry,calendar:calendarPage,growth,units,today,combined,skills,criteria,types,focusMenu,practice,positionQuiz,complete})[page]()
+ app.innerHTML=multiplyBank.menus[page]?multiplicationMenu(page):({hanja:hanja.menu,book:book.menu,home,parentPage,pinEntry,notes,pending,notebookEntry,calendar:calendarPage,growth,units,today,combined,skills,criteria,types,focusMenu,practice,positionQuiz,complete})[page]()
  if(page==='practice')bindPractice()
  if(page==='notebookEntry')previewInk()
  if(page==='parentPage')parentReady()
@@ -272,5 +272,6 @@ document.addEventListener('click',e=>{
  default:if(btn.dataset.go)render(btn.dataset.go)
  }
 })
-records.open().then(()=>render('home'))
+const bootTimer=setTimeout(()=>{if(!app.className){render('home');storageNotice('기록을 불러오는 중이에요. 저장이 안 되면 Safari에서 다시 열어 주세요.')}},4500)
+records.open().catch(()=>storageNotice('기록을 열 수 없어요. Safari에서 다시 열어 주세요.')).finally(()=>{clearTimeout(bootTimer);if(!app.className)render('home')})
 
