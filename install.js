@@ -10,7 +10,7 @@ if(location.protocol!=='file:'&&'serviceWorker' in navigator){
  sw.addEventListener('controllerchange',()=>{
   const channel=new MessageChannel()
   channel.port1.onmessage=e=>{
-   if(e.data!=='0.9.4'){refreshPending=true;safeRefresh()}
+   if(e.data!=='0.9.5'){refreshPending=true;safeRefresh()}
    channel.port1.close()
   }
   sw.controller?.postMessage('levelup-version',[channel.port2])

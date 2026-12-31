@@ -1,8 +1,8 @@
 const prefix='levelup-shell-'+self.registration.scope+'-'
-const version='0.9.4'
+const version='0.9.5'
 const cacheName=prefix+version
 const files=[
- 'index.html','style.css','manifest.webmanifest','install.js',
+ 'index.html','style.css','wide.css','manifest.webmanifest','install.js',
  'assets.js','generator.js','grading.js','records.js','math.js','ink.js','lessons.js',
  'multiplication.js','multiply-ui.js','adaptive.js','combined.js','daily-ui.js',
  'backup.js','journal.js','journal-ui.js','policy.js','parents.js','textbook.js','hanja.js','app.js',
@@ -24,8 +24,9 @@ self.addEventListener('install',event=>{
    fresh.searchParams.set('build',version)
    const res=await fetch(fresh,{cache:'reload'})
    if(!res.ok)throw Error('Update failed: '+key)
-   if(key.endsWith('/style.css')&&!(await res.clone().text()).includes('.wide-work .paper footer'))throw Error('Old layout')
+   if(key.endsWith('/wide.css')&&!(await res.clone().text()).includes('.practice .paper footer'))throw Error('Old layout')
    if(key.endsWith('/app.js')&&!(await res.clone().text()).includes('v'+version+'</a>'))throw Error('Old app')
+   if(key.endsWith('/index.html')&&!(await res.clone().text()).includes('wide.css'))throw Error('Old entry')
    await cache.put(key,res)
    }
   }))
