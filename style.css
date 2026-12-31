@@ -437,20 +437,22 @@ html{-webkit-text-size-adjust:100%}
 .paper footer [data-finger][aria-pressed=false]{color:#285f4a;border-color:#c2ddce}
 
 /* 세로셈은 식 왼쪽 여백에 도구를 두어 마지막 계산 줄까지 필기할 수 있게 한다. */
-.practice:has(.paper .division,.paper .mul-grid) > header{height:60px;flex-shrink:0}
-.practice .workspace:has(.division,.mul-grid){padding-bottom:9px}
-.paper:has(.division,.mul-grid){position:relative}
-.paper:has(.division,.mul-grid) footer{
+.practice.wide-work > header{height:60px;flex-shrink:0}
+.practice.wide-work .workspace{padding-bottom:9px}
+.wide-work .paper{position:relative}
+.wide-work .paper footer{
  position:absolute;left:6px;top:50%;transform:translateY(-50%);
  width:66px;height:auto;flex-direction:column;gap:7px;padding:6px 4px;
  border:1px solid #e1ece6;background:#f2f7f4;border-radius:19px
 }
-.paper:has(.division,.mul-grid) footer button:is([data-tool],[data-finger]){
+.wide-work .paper footer button:is([data-tool],[data-finger]){
  width:56px;height:50px;line-height:1.2;white-space:normal;
  font-size:14px;word-break:keep-all;touch-action:manipulation
 }
-.paper:has(.division,.mul-grid) footer [data-finger]{padding:0 5px}
-.practice:has(.paper .division,.paper .mul-grid) .mascot{
+.wide-work .paper footer [data-finger]{padding:0 5px}
+.practice.wide-work .mascot{
  top:3px;left:auto;right:28px;bottom:auto;width:65px;height:54px
 }
-.practice:has(.paper .division,.paper .mul-grid) .progress{margin-right:68px}
+.practice.wide-work .progress{margin-right:68px}
+
+.home .release-link{display:block;font-size:13px;color:#38614f;padding:5px 0;text-align:right;position:relative;z-index:4;text-underline-offset:3px}

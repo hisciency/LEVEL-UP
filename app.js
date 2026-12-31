@@ -18,7 +18,7 @@ function home(){
  return `<section class="hero">
  ${art('logo','LEVEL UP!')}<h1>매일 한 단계 더 성장하는 나의 학습 공간</h1>
  <div class='bubble'>오늘도<br>조금 더<br>레벨업! <em>↑</em></div>${art('read','책을 읽는 햄스터')}
- <aside><button data-go="calendar" aria-label="학습 달력">${art('calendar')}</button><button data-parent="open" aria-label="부모님 모드">${art('settings')}</button><small>부모님 모드</small></aside>
+ <aside><button data-go="calendar" aria-label="학습 달력">${art('calendar')}</button><button data-parent="open" aria-label="부모님 모드">${art('settings')}</button><small>부모님 모드</small><a class="release-link" href="./update.html" aria-label="앱 업데이트 확인">v0.9.4</a></aside>
  ${pendingSessions().length?'<button class="resume-link" data-go="pending">이어하기 ›</button>':''}
  </section>
  <div class="subjects">
@@ -177,6 +177,7 @@ function choosePlace(btn){
  persist()
 }
 function bindPractice(){
+ app.classList.toggle('wide-work',!!app.querySelector('.paper .division,.paper .mul-grid'))
  resizeInk=setupInk(app.querySelector('canvas'),current().draft?.ink||current().finalInk,saveDraft)
  const form=app.querySelector('form'),out=form.querySelector('output')
  const mascot=app.querySelector('.mascot img')

@@ -1,5 +1,5 @@
 const prefix='levelup-shell-'+self.registration.scope+'-'
-const version='0.9.3'
+const version='0.9.4'
 const cacheName=prefix+version
 const files=[
  'index.html','style.css','manifest.webmanifest','install.js',
@@ -13,9 +13,27 @@ const files=[
 const scope=self.registration.scope
 const urls=new Set(files.map(f=>new URL(f,scope).href))
 self.addEventListener('install',event=>{
- // 새 묶음을 모두 받은 뒤 기존 학습 창이 닫힐 때까지 기다린다.
- event.waitUntil(caches.open(cacheName).then(cache=>
-  cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'})))))
+ event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName)
+  // 버전이 표시된 주소로 받아 기존 캐시와 구분하고, 원래 경로로 저장한다.
+  const pending=[...urls]
+  await Promise.all(Array.from({length:4},async()=>{
+   while(pending.length){
+   const key=pending.pop()
+   const fresh=new URL(key)
+   fresh.searchParams.set('build',version)
+   const res=await fetch(fresh,{cache:'reload'})
+   if(!res.ok)throw Error('Update failed: '+key)
+   if(key.endsWith('/style.css')&&!(await res.clone().text()).includes('.wide-work .paper footer'))throw Error('Old layout')
+   if(key.endsWith('/app.js')&&!(await res.clone().text()).includes('v'+version+'</a>'))throw Error('Old app')
+   await cache.put(key,res)
+   }
+  }))
+  await self.skipWaiting()
+ })())
+})
+self.addEventListener('message',event=>{
+ if(event.data==='levelup-version')event.ports[0]?.postMessage(version)
 })
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
