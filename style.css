@@ -61,7 +61,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 .division b{position:absolute;top:84px;left:0;width:82px;text-align:center;font:500 44px/52px Arial}
 .division .divisor{left:-82px}
 .division svg{position:absolute;left:-4px;top:73px}
-.paper footer{height:63px;border-top:2px solid #eee;background:#fafafa;gap:16px;padding-left:74px}
+.paper footer{height:63px;border-top:2px solid #eee;background:#fafafa;gap:9px;padding-left:12px}
 .paper button{width:74px;height:44px;background:white;border-radius:15px}
 .paper [aria-pressed=true]{background:#ddf4e6;border:2px solid #33895c}
 .workspace aside{width:218px}
@@ -431,3 +431,7 @@ html{-webkit-text-size-adjust:100%}
  .hanja .hdone h2{font-size:19px}.hanja .hdone section{flex-wrap:wrap;justify-content:center}
  main.units:after{content:'수학은 휴대폰을 가로로 돌리면 더 크게 보여요.';position:absolute;top:104%;width:100%;text-align:center;font-size:26px;color:#336849}
 }
+
+.paper footer [data-tool]{width:65px}
+.paper footer [data-finger]{width:104px;font-size:15px;white-space:nowrap;touch-action:manipulation}
+.paper footer [data-finger][aria-pressed=false]{color:#285f4a;border-color:#c2ddce}

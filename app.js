@@ -47,7 +47,7 @@ function practice(){
   :writing?'시작 위치 필기':special?divisionBank.types[p.type]:'나눗셈 마스터'
  return `<header>${back(page)}<h1>${heading}</h1>${special?'<span class="badge">'+(p.story?'문장제':'직접 필기')+'</span>':'<button class="badge" data-go="cycle" title="안내 수준 바꾸기">LEVEL '+level+'</button>'}<div class="progress">${progress()}</div></header>
  <section class="workspace ${p.story?"word-task":mul?"multiplying":writing?"writing":p.type}"><article class="paper"><div class="sheet">${p.story?'<div class="story">'+p.story+'</div>':mul?mulSheet(p,level):lessonSheet(p)}<canvas aria-label="세로셈 필기 공간"></canvas></div>
- <footer>${['pen','eraser','undo','clear'].map((t,i)=>`<button data-tool="${t}" title="${['펜','지우개','되돌리기','전체 지우기'][i]}" ${i<2?'aria-pressed="'+(!i)+'"':''}>${art(t)}</button>`).join('')}</footer></article>
+ <footer><button type="button" data-finger aria-label="손가락 필기"></button>${['pen','eraser','undo','clear'].map((t,i)=>`<button data-tool="${t}" title="${['펜','지우개','되돌리기','전체 지우기'][i]}" ${i<2?'aria-pressed="'+(!i)+'"':''}>${art(t)}</button>`).join('')}</footer></article>
  <aside><article>${p.story?"생활 속 문장제":'문제 <b>'+(mul?p.a+' × '+p.b:p.n+' ÷ '+p.d)+'</b>'}</article>
  <form>${p.story?wordFields(p):mul?mulFields(p):lessonFields(p)}
  <button class="green">${art("check")} ${writing?"위치 확인":"정답 확인"}</button><output aria-live="polite"></output></form>

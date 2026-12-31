@@ -1,3 +1,12 @@
+// 기기별 입력 환경 설정은 학습 기록과 분리한다.
+const fingerKey='levelup.ink.finger.v1'
+let fingerInk=!(/iPad/i.test(navigator.userAgent)||
+ (/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1))
+try{
+ const saved=localStorage.getItem(fingerKey)
+ if(saved==='on'||saved==='off')fingerInk=saved==='on'
+}catch{}
+
 function setupInk(canvas,initial=null,onChange=null,readOnly=false){
  const ctx=canvas.getContext('2d'), history=initial?cloneData(initial.strokes):[]
  let active,mode='pen',prevHeight=initial?.h
@@ -40,7 +49,29 @@ function setupInk(canvas,initial=null,onChange=null,readOnly=false){
  pts.push(p)
  }
  if(readOnly){resize();return}
+ const finger=canvas.closest('.paper').querySelector('[data-finger]')
+ function updateFinger(){
+  finger.textContent=fingerInk?'손가락 ON':'손가락 OFF'
+  finger.setAttribute('aria-pressed',String(fingerInk))
+  finger.title=fingerInk?'손가락 필기 끄기':'손가락 필기 켜기'
+ }
+ updateFinger()
+ finger.onclick=()=>{
+  fingerInk=!fingerInk
+  if(!fingerInk&&active?.pointerType==='touch'){
+   history.pop()
+   active=null
+   redraw()
+   onChange?.()
+  }
+  updateFinger()
+  try{localStorage.setItem(fingerKey,fingerInk?'on':'off')}catch{}
+ }
  canvas.onpointerdown=e=>{
+ if(e.pointerType==='touch'&&!fingerInk){
+  e.preventDefault()
+  return
+ }
  if(e.button!==0)return
  // 손바닥이 먼저 닿은 상태에서도 펜을 우선한다.
  if(active&&active.pointerType==='touch'&&e.pointerType==='pen'){
@@ -72,7 +103,7 @@ function setupInk(canvas,initial=null,onChange=null,readOnly=false){
  redraw()
  }else{
  mode=t
- document.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b===btn))
+ document.querySelectorAll('[data-tool][aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b===btn))
  }
  })
  resize()

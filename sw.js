@@ -1,5 +1,5 @@
 const prefix='levelup-shell-'+self.registration.scope+'-'
-const version='0.9.1'
+const version='0.9.2'
 const cacheName=prefix+version
 const files=[
  'index.html','style.css','manifest.webmanifest','install.js',
