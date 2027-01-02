@@ -1,4 +1,16 @@
+// Keep the original database name, version, stores and record IDs across releases.
 const cloneData=value=>JSON.parse(JSON.stringify(value))
+const recoveryPrefix='levelup.recovery.session.'
+const sessionTime=s=>s.updated||s.finished||s.started||0
+// Recover a newer snapshot only when it includes all previously submitted attempts.
+function continuesSession(previous,next){
+ if(previous.id!==next.id||previous.started!==next.started)return false
+ return previous.items.every(old=>{
+  if(!old.attempts?.length)return true
+  const item=next.items.find(p=>p.id===old.id)
+  return item&&old.attempts.every((a,i)=>JSON.stringify(a)===JSON.stringify(item.attempts?.[i]))
+ })
+}
 function storageNotice(message){
  let box=document.querySelector('#storage-notice')
  if(!box){
@@ -21,7 +33,7 @@ function normalizeSession(raw){
  return s
 }
 const records={
- db:null,cache:new Map(),pending:new Set(),settings:{},failed:new Set(),
+ db:null,cache:new Map(),pending:new Set(),settings:{},failed:new Set(),writing:new Map(),
  start(mode,items,topic='division'){
   const started=Date.now()
   return normalizeSession({version:1,id:started+'-'+Math.random().toString(36).slice(2),started,
@@ -58,6 +70,7 @@ const records={
    if(this.settings.daily)Object.assign(dailySettings,this.settings.daily)
   }catch{this.db=null;storageNotice('저장소를 열 수 없어요. 기록을 백업하고 브라우저 저장 권한을 확인해 주세요.')}
   await this.migrate()
+  await this.recover()
  },
  async migrate(){
   let keys
@@ -77,16 +90,71 @@ const records={
    }catch{storageNotice('이전하지 못한 기록이 있어요. 기존 원본은 남겨 두었습니다. 저장 공간과 파일을 확인해 주세요.')}
   }
  },
+ // A recovery copy is used only when a write fails or the app is closing with writes in flight.
+ writeRecovery(s){
+  try{
+   localStorage.setItem(recoveryPrefix+s.id,JSON.stringify(s))
+   return true
+  }catch{return false}
+ },
+ clearRecovery(s){
+  try{
+   const key=recoveryPrefix+s.id,raw=localStorage.getItem(key)
+   if(!raw)return
+   const old=JSON.parse(raw)
+   if(sessionTime(old)<=sessionTime(s)&&continuesSession(old,s))localStorage.removeItem(key)
+  }catch{}
+ },
+ async recover(){
+  let keys
+  try{keys=Object.keys(localStorage).filter(k=>k.startsWith(recoveryPrefix))}
+  catch{return}
+  for(const key of keys){
+   try{
+    const s=normalizeSession(JSON.parse(localStorage.getItem(key)))
+    if(!validSession(s)||key!==recoveryPrefix+s.id)throw Error('Invalid recovery')
+    const old=this.cache.get(s.id)
+    if(old&&sessionTime(old)>=sessionTime(s)&&continuesSession(s,old)){
+     if(this.db)this.clearRecovery(old)
+     continue
+    }
+    if(old&&(!continuesSession(old,s)||sessionTime(old)>sessionTime(s)))throw Error('Recovery conflict')
+    this.cache.set(s.id,s)
+    if(!this.db)continue
+    await this.transaction('sessions',o=>o.put(s),true)
+    const verified=await this.transaction('sessions',o=>o.get(s.id))
+    if(JSON.stringify(verified)!==JSON.stringify(s))throw Error('Recovery verification failed')
+    this.clearRecovery(verified)
+   }catch{storageNotice('확인하지 못한 복구 기록이 있어요. 원본은 남겨 두었습니다. 데이터 관리에서 백업해 주세요.')}
+  }
+ },
+ protectPending(){
+  if(!this.pending.size&&!this.failed.size)return
+  for(const id of new Set([...this.writing.keys(),...this.failed])){
+   const s=this.cache.get(id)
+   if(s)this.writeRecovery(s)
+  }
+ },
  save(s){
-  s.updated=Date.now()
+  s.updated=Math.max(Date.now(),(s.updated||0)+1)
   s.items.forEach((p,i)=>{p.id??=s.id+':'+i})
   this.cache.set(s.id,s)
-  const job=this.transaction('sessions',o=>o.put(s),true)
-   .then(()=>this.failed.delete(s.id))
+  const snapshot=cloneData(s)
+  this.writing.set(s.id,snapshot.updated)
+  const job=this.transaction('sessions',o=>o.put(snapshot),true)
+   .then(()=>{
+    this.clearRecovery(snapshot)
+    if(this.writing.get(s.id)===snapshot.updated)this.failed.delete(s.id)
+   })
    .catch(e=>{
+    if(this.writing.get(s.id)!==snapshot.updated)return
     this.failed.add(s.id)
-    storageNotice(e.name==='QuotaExceededError'?'저장 공간이 부족해요. 종료 전에 학습 기록을 내보내세요.':'저장하지 못했어요. 종료 전에 학습 기록을 내보내세요.')
-   }).finally(()=>this.pending.delete(job))
+    const recovered=this.writeRecovery(snapshot)
+    storageNotice(recovered?'임시 복구본에 기록을 보관했어요. 데이터 관리에서 백업해 주세요.':e?.name==='QuotaExceededError'?'저장 공간이 부족해요. 종료 전에 학습 기록을 내보내세요.':'저장하지 못했어요. 종료 전에 학습 기록을 내보내세요.')
+   }).finally(()=>{
+    this.pending.delete(job)
+    if(this.writing.get(s.id)===snapshot.updated)this.writing.delete(s.id)
+   })
   this.pending.add(job)
   return job
  },
