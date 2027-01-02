@@ -10,7 +10,7 @@ if(location.protocol!=='file:'&&'serviceWorker' in navigator){
  sw.addEventListener('controllerchange',()=>{
   const channel=new MessageChannel()
   channel.port1.onmessage=e=>{
-   if(e.data!=='0.9.5'){refreshPending=true;safeRefresh()}
+   if(e.data!=='1.0.0'){refreshPending=true;safeRefresh()}
    channel.port1.close()
   }
   sw.controller?.postMessage('levelup-version',[channel.port2])
@@ -22,6 +22,11 @@ if(location.protocol!=='file:'&&'serviceWorker' in navigator){
   })
  }).catch(()=>console.warn('오프라인 준비 실패'))
 }
+function protectLearning(){
+ if(app.className==='practice'&&app.querySelector('canvas')?.snapshot&&app.querySelector('form'))saveDraft()
+ records.protectPending()
+}
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&app.querySelector('form canvas,canvas')?.snapshot&&app.querySelector('form'))saveDraft()
+ if(document.hidden)protectLearning()
 })
+window.addEventListener('pagehide',protectLearning)
