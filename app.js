@@ -18,7 +18,7 @@ function home(){
  return `<section class="hero">
  ${art('logo','LEVEL UP!')}<h1>매일 한 단계 더 성장하는 나의 학습 공간</h1>
  <div class='bubble'>오늘도<br>조금 더<br>레벨업! <em>↑</em></div>${art('read','책을 읽는 햄스터')}
- <aside><button data-go="calendar" aria-label="학습 달력">${art('calendar')}</button><button data-parent="open" aria-label="부모님 모드">${art('settings')}</button><small>부모님 모드</small><a class="release-link" href="./update.html" aria-label="앱 업데이트 확인">v0.9.5</a></aside>
+ <aside><button data-go="calendar" aria-label="학습 달력">${art('calendar')}</button><button data-parent="open" aria-label="부모님 모드">${art('settings')}</button><small>부모님 모드</small><a class="release-link" href="./update.html" aria-label="앱 업데이트 확인">v1.0.0</a></aside>
  ${pendingSessions().length?'<button class="resume-link" data-go="pending">이어하기 ›</button>':''}
  </section>
  <div class="subjects">
@@ -29,7 +29,7 @@ function home(){
 }
 function units(){
  return `<header>${back('home')}<h1>수학 · 학습하기</h1>${art('read')}</header>
- <section class="catalog"><nav>${['학습하기','나의 진도','오답노트','종합 평가'].map((s,i)=>i===2?`<button class="side-notes" data-go="notes">${art('mistakes')}오답노트</button>`:`<div>${art(['home','record','mistakes','cup'][i])}<div>${s}${i?'<small>준비 중</small>':''}</div></div>`).join('')}</nav>
+ <section class="catalog"><nav><div>${art('home')}<div>학습하기</div></div>${[['growth','record','나의 진도'],['notes','mistakes','오답노트'],['combined','cup','종합 연습']].map(([to,icon,label])=>`<button class="side-notes" data-go="${to}">${art(icon)}${label}</button>`).join('')}</nav>
  <article>${math.units.map(([name,desc,to],i)=>`<button ${to?'data-go="'+to+'"':'disabled'}><b>0${i+1}</b>${name}<span>${desc}</span><small>${to?'시작'+art('next'):'준비 중'}</small></button>`).join('')}</article></section>`
 }
 const isMul=()=>session.topic==='multiplication'||current()?.a!=null
@@ -272,6 +272,12 @@ document.addEventListener('click',e=>{
  default:if(btn.dataset.go)render(btn.dataset.go)
  }
 })
-const bootTimer=setTimeout(()=>{if(!app.className){render('home');storageNotice('기록을 불러오는 중이에요. 저장이 안 되면 Safari에서 다시 열어 주세요.')}},4500)
-records.open().catch(()=>storageNotice('기록을 열 수 없어요. Safari에서 다시 열어 주세요.')).finally(()=>{clearTimeout(bootTimer);if(!app.className)render('home')})
+// Never show an apparently empty history before the original database has finished opening.
+const bootTimer=setTimeout(()=>{
+ if(!app.className)app.querySelector('p').textContent='이전 학습 기록을 불러오는 중이에요. 잠시 기다려 주세요.'
+},4500)
+records.open().catch(()=>storageNotice('기록을 열 수 없어요. 저장 공간을 확인해 주세요.')).finally(()=>{
+ clearTimeout(bootTimer)
+ if(!app.className)render('home')
+})
 
