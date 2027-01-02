@@ -10,12 +10,21 @@ a{display:inline-block}button{margin:6px}p{min-height:52px}
 <main><strong>LEVEL UP!</strong><h1>새 화면을 준비하고 있어요</h1><p role="status">학습 기록은 그대로 두고 앱 파일만 확인해요.</p><button hidden onclick="location.reload()">다시 확인</button><a href="./">앱으로 돌아가기</a></main>
 <script>
 const title=document.querySelector('h1'),statusLine=document.querySelector('p'),sw=navigator.serviceWorker
+const target='1.0.0'
 let done=false
 function check(){
  if(done||!sw?.controller)return
  const channel=new MessageChannel()
  channel.port1.onmessage=e=>{
   if(done||!/^\d+\.\d+\.\d+$/.test(e.data))return
+  const current=e.data.split('.').map(Number),desired=target.split('.').map(Number)
+  const delta=current.map((v,i)=>v-desired[i]).find(v=>v!==0)||0
+  if(delta<0){
+   title.textContent='새 버전을 확인하고 있어요'
+   statusLine.textContent='현재 v'+e.data+' · 업데이트가 준비되면 이동해요. 기존 학습 기록은 그대로 유지돼요.'
+   document.querySelector('button').hidden=false
+   return
+  }
   done=true
   title.textContent='v'+e.data+' 준비 완료'
   statusLine.textContent='잠시 후 첫 화면으로 이동해요.'
@@ -31,6 +40,7 @@ function retry(){
  document.querySelector('button').hidden=false
 }
 async function update(){
+ if(!sw)return retry()
  sw.addEventListener('controllerchange',check)
  const reg=await sw.register('./sw.js',{updateViaCache:'none'})
  if(!reg.installing)await reg.update()
