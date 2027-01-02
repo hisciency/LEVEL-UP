@@ -1,8 +1,8 @@
 const prefix='levelup-shell-'+self.registration.scope+'-'
-const version='0.9.5'
+const version='1.0.0'
 const cacheName=prefix+version
 const files=[
- 'index.html','style.css','wide.css','manifest.webmanifest','install.js',
+ 'index.html','wide.html','style.css','wide.css','manifest.webmanifest','install.js',
  'assets.js','generator.js','grading.js','records.js','math.js','ink.js','lessons.js',
  'multiplication.js','multiply-ui.js','adaptive.js','combined.js','daily-ui.js',
  'backup.js','journal.js','journal-ui.js','policy.js','parents.js','textbook.js','hanja.js','app.js',
@@ -27,6 +27,8 @@ self.addEventListener('install',event=>{
    if(key.endsWith('/wide.css')&&!(await res.clone().text()).includes('.practice .paper footer'))throw Error('Old layout')
    if(key.endsWith('/app.js')&&!(await res.clone().text()).includes('v'+version+'</a>'))throw Error('Old app')
    if(key.endsWith('/index.html')&&!(await res.clone().text()).includes('wide.css'))throw Error('Old entry')
+   if(key.endsWith('/records.js')&&!(await res.clone().text()).includes('protectPending()'))throw Error('Old records module')
+   if(key.endsWith('/install.js')&&!(await res.clone().text()).includes(version))throw Error('Old install module')
    await cache.put(key,res)
    }
   }))
