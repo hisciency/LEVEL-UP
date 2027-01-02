@@ -89,14 +89,15 @@ function reportPanel(){
 function dataPanel(){
  const last=records.settings.lastExport
  return `<h2>기기 저장 공간</h2><p id="capacity">저장 용량을 확인하고 있습니다.</p>
+ <p>저장된 연산 학습 ${records.cache.size}회 · 제출한 문제 ${journalRows().length}개 · 이어 풀기 ${pendingSessions().length}회<br>교과서 기록 ${Object.keys(records.settings.book||{}).length}개 · 한자 기록 ${Object.keys(records.settings.hanja?.stats||{}).length}자</p>
  <p>브라우저 데이터를 삭제하면 기록이 사라질 수 있습니다. 파일에는 필기와 답안이 포함됩니다. 외부 서버로 전송하지 않습니다.</p>
  <h3>백업과 복원</h3>
  <p id="last-export">JSON 버전 1 · ${last?'마지막 생성 '+new Date(last).toLocaleString('ko-KR'):'이 기기에서 만든 백업 기록이 없습니다.'}</p>
  <div class="parent-row">${parentButton('download','전체 백업 내보내기',true)}<label class="file-choice">백업 파일 선택<input type="file" id="restore-file" accept=".json,application/json"></label></div>
  <p>복원 전에 현재 기록을 백업하세요. 같은 세션 ID는 건너뛰며 기존 설정을 우선합니다. PIN은 파일에 포함되지 않습니다.</p>
  <div id="restore-check"></div>
- <h3>초기화</h3><p>설정 초기화는 PIN과 학습 설정만 기본값으로 바꿉니다. 기록 삭제는 필기, 오답노트, 진행 중인 학습을 포함하며 되돌릴 수 없습니다.</p>
- <div class="parent-row">${parentButton('reset','설정 초기화')}${parentButton('erase','전체 학습 기록 삭제')}</div><div id="confirm-action"></div>`
+ <h3>초기화</h3><p>설정 초기화는 PIN과 학습 설정만 기본값으로 바꿉니다. 교과서·한자 기록은 유지됩니다. 연산 기록 삭제는 필기, 오답노트, 진행 중인 연산 학습을 포함하며 되돌릴 수 없습니다.</p>
+ <div class="parent-row">${parentButton('reset','설정 초기화')}${parentButton('erase','연산 학습 기록 삭제')}</div><div id="confirm-action"></div>`
 }
 function parentMessage(text){
  parentUI.message=text
@@ -166,20 +167,23 @@ async function parentAction(action){
  if(action==='cancel'){box.replaceChildren();return}
  if(action==='erase'||action==='reset'){
   box.innerHTML=action==='erase'?
-   `<p>전체 기록과 필기가 영구 삭제됩니다. 먼저 백업한 뒤 ‘기록 삭제’를 입력하세요.</p><input id="erase-text" placeholder="기록 삭제">${parentButton('confirmErase','영구 삭제')}${parentButton('cancel','취소')}`:
+   `<p>연산 학습 기록과 필기가 영구 삭제됩니다. 먼저 백업한 뒤 ‘기록 삭제’를 입력하세요.</p><input id="erase-text" placeholder="기록 삭제">${parentButton('confirmErase','영구 삭제')}${parentButton('cancel','취소')}`:
    `<p>설정과 PIN만 초기화할까요? 학습 기록은 유지됩니다.</p>${parentButton('confirmReset','설정만 초기화')}${parentButton('cancel','취소')}`
   box.scrollIntoView({block:'nearest'})
  }else if(action==='confirmReset'&&box.querySelector('[data-parent=confirmReset]')){
-  await savePreferences({lastExport:records.settings.lastExport})
+  const {lastExport,book,hanja}=records.settings
+  await savePreferences({lastExport,book,hanja,daily:sections(parentDefaults())})
   parentUI.draft=null
   showParent('data','설정만 초기화했습니다. 학습 기록은 유지됩니다.')
  }else if(action==='confirmErase'&&box.querySelector('#erase-text')?.value==='기록 삭제'){
   await records.flush()
   await records.transaction('sessions',o=>o.clear(),true)
+  // Explicit, confirmed deletion also removes recovery copies, but not other app data.
+  try{for(const key of Object.keys(localStorage))if(key.startsWith(recoveryPrefix)||key.startsWith('levelup.session.'))localStorage.removeItem(key)}catch{}
   records.cache.clear();records.failed.clear()
   session=null;index=0;resizeInk=null
   journal.selected=null;journal.filters={}
-  showParent('data','이 브라우저의 학습 기록을 삭제했습니다. 설정은 유지됩니다.')
+  showParent('data','이 브라우저의 연산 학습 기록을 삭제했습니다. 설정과 교과서·한자 기록은 유지됩니다.')
  }else if(action==='confirmErase')parentMessage('확인 문구를 정확히 입력하세요.')
 }
 document.addEventListener('input',e=>{
